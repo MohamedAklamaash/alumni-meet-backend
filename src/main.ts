@@ -8,6 +8,8 @@ async function bootstrap() {
     whitelist: true,
   }));
 
+  app.setGlobalPrefix('/api/')
+
   app.enableCors({
     origin: '*',
     methods: '*',

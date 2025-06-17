@@ -5,22 +5,24 @@ import { NomineeType, Course } from '@prisma/client';
 
 @Injectable()
 export class NominationService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async createNomination(dto: CreateNominationDto) {
-    // Validate that each provided criteriaId exists.
+    // Validate that each provided criteriaId exists
     const criteria = await this.prisma.criteria.findMany({ select: { id: true } });
     const criteriaIdSet = new Set(criteria.map(c => c.id));
+
     if (dto.answers.length !== criteria.length) {
       throw new BadRequestException('You must answer all criteria questions');
     }
+
     for (const answer of dto.answers) {
       if (!criteriaIdSet.has(answer.criteriaId)) {
         throw new BadRequestException(`Invalid criteriaId: ${answer.criteriaId}`);
       }
     }
 
-    // Validate that the nominating user exists.
+    // Validate that the nominating user exists
     const user = await this.prisma.user.findUnique({
       where: { id: dto.userId },
     });
@@ -28,7 +30,7 @@ export class NominationService {
       throw new NotFoundException('User not found');
     }
 
-    // For self-nomination, ensure the user hasn't already nominated themselves.
+    // Prevent duplicate self-nomination
     if (dto.nomineeType === NomineeType.MYSELF) {
       const existingSelfNomination = await this.prisma.nomination.findFirst({
         where: { userId: dto.userId, nomineeType: NomineeType.MYSELF },
@@ -45,38 +47,46 @@ export class NominationService {
       if (!dto.nominee) {
         throw new BadRequestException('Nominee details are required for OTHERS nomination');
       }
-      // Check if a nominee exists by email.
+
+      // Check if a nominee exists by email
       const existingNominee = await this.prisma.nominee.findUnique({
         where: { email: dto.nominee.email },
       });
+
       if (existingNominee) {
-        // Check if any nomination already exists with this nominee.
-        const existingNomination = await this.prisma.nomination.findFirst({
-          where: { nomineeId: existingNominee.id },
+        // Check if this user has already nominated this nominee
+        const existingNominationByUser = await this.prisma.nomination.findFirst({
+          where: {
+            userId: dto.userId,
+            nomineeId: existingNominee.id,
+            nomineeType: NomineeType.OTHERS,
+          },
         });
-        if (existingNomination) {
-          throw new BadRequestException('This nominee has already been nominated.');
+
+        if (existingNominationByUser) {
+          throw new BadRequestException('You have already nominated this person.');
         }
+
         nomineeId = existingNominee.id;
         nominatedEmail = existingNominee.email;
       } else {
-        // Create nominee record using the provided details.
+        // Create nominee record using provided details
         const newNominee = await this.prisma.nominee.create({
           data: {
             ...dto.nominee,
-            // Cast course to the Course enum.
             course: dto.nominee.course as Course,
           },
         });
+
         nomineeId = newNominee.id;
         nominatedEmail = newNominee.email;
       }
     } else {
-      // For self-nomination, use the user's email.
+      // Self-nomination: use user’s email
       nominatedEmail = user.email;
     }
 
-    // Prepare nomination data, including nominatedYear.
+    // Create nomination
     const nominationData: any = {
       userId: dto.userId,
       nomineeType: dto.nomineeType,
@@ -94,6 +104,7 @@ export class NominationService {
       data: nominationData,
       include: { answers: true },
     });
+
     return { nomination, nominatedEmail };
   }
 
@@ -106,18 +117,22 @@ export class NominationService {
         nominee: true,
       },
     });
+
     if (!nomination) {
       throw new NotFoundException('Nomination not found');
     }
+
     let nominatedEmail: string;
     if (nomination.nomineeType === NomineeType.MYSELF) {
       nominatedEmail = nomination.user.email;
     } else {
       nominatedEmail = nomination.nominee?.email || "";
     }
+
     if (!nominatedEmail) {
       throw new BadRequestException('Email not found');
     }
+
     return { ...nomination, nominatedEmail };
   }
 

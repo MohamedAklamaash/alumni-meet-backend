@@ -47,6 +47,7 @@ export class NomineeService {
             relationshipWithNominator?: string;
             currentEmployment?: string;
             linkedInProfile?: string;
+            ProfileURL?: string;
         } = {};
 
         if (dto.name !== undefined) updateData.name = dto.name;
@@ -57,6 +58,7 @@ export class NomineeService {
         if (dto.relationshipWithNominator !== undefined) updateData.relationshipWithNominator = dto.relationshipWithNominator;
         if (dto.currentEmployment !== undefined) updateData.currentEmployment = dto.currentEmployment;
         if (dto.linkedInProfile !== undefined) updateData.linkedInProfile = dto.linkedInProfile;
+        if (dto.ProfileURL !== undefined) updateData.ProfileURL = dto.ProfileURL;
 
         return this.prisma.nominee.update({
             where: { id },

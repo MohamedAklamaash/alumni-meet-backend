@@ -38,6 +38,10 @@ class CreateNomineeDto {
 
     @IsNotEmpty()
     linkedInProfile: string;
+
+    @IsOptional()
+    @IsString()
+    ProfileURL?: string;
 }
 
 export class CreateNominationDto {

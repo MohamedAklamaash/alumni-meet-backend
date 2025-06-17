@@ -59,7 +59,7 @@ model Nominee {
   id                        String  @id @default(uuid())
   name                      String
   email                     String  @unique
-  phone                     String? @unique
+  phone                     String?
   rollNo                    String?
   course                    Course
   graduationYear            Int

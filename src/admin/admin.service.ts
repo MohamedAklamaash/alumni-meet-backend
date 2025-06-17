@@ -41,7 +41,7 @@ export class AdminService {
               },
             },
             nominee: {
-              select: { email: true },
+              select: { email: true,ProfileURL:true },
             },
           },
         },

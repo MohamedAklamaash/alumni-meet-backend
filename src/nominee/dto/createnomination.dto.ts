@@ -36,6 +36,10 @@ export class CreateNomineeDto {
     @IsNotEmpty()
     @IsString()
     linkedInProfile: string;
+
+    @IsOptional()
+    @IsString()
+    ProfileURL?: string;
 }
 
 export class UpdateNomineeDto extends PartialType(CreateNomineeDto) { }

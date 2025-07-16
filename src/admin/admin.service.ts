@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { User } from '@prisma/client';
 
@@ -13,15 +13,27 @@ export class AdminService {
       },
       select: {
         id: true,
+        createdAt: true,
+        updatedAt: true,
         email: true,
         firstName: true,
         lastName: true,
         role: true,
+        isProfileComplete: true,
+        isVerified: true,
+        forgotPassword: true,
         profile: {
           select: {
+            profileId: true,
+            rollNo: true,
             phone: true,
+            course: true,
+            graduationYear: true,
+            companyName: true,
+            designation: true,
             linkedInProfile: true,
             resumeUrl: true,
+            userId: true,
           },
         },
         nominations: {
@@ -36,12 +48,27 @@ export class AdminService {
                 id: true,
                 response: true,
                 criteria: {
-                  select: { text: true },
+                  select: { 
+                    id: true,
+                    text: true 
+                  },
                 },
               },
             },
             nominee: {
-              select: { email: true,ProfileURL:true },
+              select: { 
+                id: true,
+                name: true,
+                email: true,
+                phone: true,
+                rollNo: true,
+                course: true,
+                graduationYear: true,
+                relationshipWithNominator: true,
+                currentEmployment: true,
+                linkedInProfile: true,
+                ProfileURL: true,
+              },
             },
           },
         },
@@ -53,6 +80,7 @@ export class AdminService {
       nominations: user.nominations.map(nomination => {
         let nominatedEmail = '';
         if (nomination.nomineeType === 'MYSELF') {
+          
           nominatedEmail = user.email;
         } else {
           nominatedEmail = nomination.nominee?.email || '';

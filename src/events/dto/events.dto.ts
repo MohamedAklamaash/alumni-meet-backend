@@ -1,5 +1,5 @@
 import { Events } from "@prisma/client";
-import { IsBoolean, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsBoolean, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 
 export class CreateActivityDto {
     @IsString()
@@ -8,7 +8,19 @@ export class CreateActivityDto {
 
     @IsString()
     @IsNotEmpty()
+    @MaxLength(600)
     about: string;
+
+    @IsBoolean()
+    @IsOptional()
+    askSongPreference?: boolean;
+}
+
+export class JoinActivityDto {
+    @IsString()
+    @IsOptional()
+    @MaxLength(120)
+    songPreference?: string;
 }
 
 export class UpdateActivityDto {
@@ -20,7 +32,12 @@ export class UpdateActivityDto {
     @IsString()
     @IsNotEmpty()
     @IsOptional()
+    @MaxLength(600)
     about?: string;
+
+    @IsBoolean()
+    @IsOptional()
+    askSongPreference?: boolean;
 }
 
 export class GetActivityDetailsDTO {

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
+import { Controller, Get, Post, Put, Patch, Delete, Param, Body } from '@nestjs/common';
 import { UseGuards } from '@nestjs/common';
 import {
     ApiTags,
@@ -11,8 +11,9 @@ import {
 import { JwtAuthGuard } from 'src/auth/strategy';
 import { EventService } from './events.service';
 import { UserDecorator } from 'src/decorator';
-import { CreateActivityDto, GetActivityDetailsDTO, postAGallertPicDTO, UpdateActivityDto } from './dto/index';
-import { User } from '@prisma/client';
+import { CreateActivityDto, GetActivityDetailsDTO, JoinActivityDto, postAGallertPicDTO, UpdateActivityDto } from './dto/index';
+import { Role, User } from '@prisma/client';
+import { Roles, RolesGuard } from 'src/guards';
 
 @ApiTags('events')
 @ApiBearerAuth()
@@ -20,6 +21,17 @@ import { User } from '@prisma/client';
 @Controller('events')
 export class EventsController {
     constructor(private readonly eventService: EventService) { }
+
+    private isStaff(user: { role?: Role }) {
+        return user?.role === Role.STAFF || user?.role === Role.SUPERUSER;
+    }
+
+    private redactParticipants<T extends { userActivities: { id: string; eventId: string }[] }>(activity: T) {
+        return {
+            ...activity,
+            userActivities: activity.userActivities.map(({ id, eventId }) => ({ id, eventId })),
+        };
+    }
 
     @UseGuards(JwtAuthGuard)
     @Get('user/activities')
@@ -52,11 +64,15 @@ export class EventsController {
         return await this.eventService.getUserActivities(user.email);
     }
 
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.STAFF, Role.SUPERUSER)
     @Get("user/course")
     async getUsersByCourse() {
         return this.eventService.getUsersByCourse()
     }
 
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.STAFF, Role.SUPERUSER)
     @Get("eventmemberscount")
     async getConsolidatedEventCount() {
         return this.eventService.getConsolidatedEventCount()
@@ -117,10 +133,13 @@ export class EventsController {
     async getUserGalleries(@UserDecorator() user) {
         return await this.eventService.getUserGalleries(user.email);
     }
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.STAFF, Role.SUPERUSER)
     @Get('/songs')
     async getAllSongs() {
         return this.eventService.getAllSongs()
     }
+    @UseGuards(JwtAuthGuard)
     @Get()
     @ApiOperation({ summary: 'Retrieve all events with their user activities' })
     @ApiResponse({
@@ -163,10 +182,13 @@ export class EventsController {
             ]
         }
     })
-    async getAllActivities() {
-        return await this.eventService.getAllActivities();
+    async getAllActivities(@UserDecorator() user) {
+        const activities = await this.eventService.getAllActivities();
+        if (this.isStaff(user)) return activities;
+        return activities.map((a) => this.redactParticipants(a));
     }
 
+    @UseGuards(JwtAuthGuard)
     @Get(':id')
     @ApiOperation({ summary: 'Retrieve an event by its ID' })
     @ApiParam({
@@ -195,11 +217,14 @@ export class EventsController {
             }
         }
     })
-    async getActivityById(@Param('id') id: string) {
-        return await this.eventService.getActivityById(id);
+    async getActivityById(@Param('id') id: string, @UserDecorator() user) {
+        const activity = await this.eventService.getActivityById(id);
+        return this.isStaff(user) ? activity : this.redactParticipants(activity);
     }
 
     // POST /events
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.STAFF, Role.SUPERUSER)
     @Post()
     @ApiOperation({ summary: 'Create a new event' })
     @ApiBody({
@@ -231,6 +256,8 @@ export class EventsController {
     }
 
     // PUT /events/:id
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.STAFF, Role.SUPERUSER)
     @Put(':id')
     @ApiOperation({ summary: 'Update an existing event' })
     @ApiParam({
@@ -270,6 +297,8 @@ export class EventsController {
     }
 
     // DELETE /events/:id
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.STAFF, Role.SUPERUSER)
     @Delete(':id')
     @ApiOperation({ summary: 'Delete an event' })
     @ApiParam({
@@ -292,6 +321,8 @@ export class EventsController {
         return await this.eventService.deleteActivity(id);
     }
 
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.STAFF, Role.SUPERUSER)
     @Get("/allevents")
     async getAllUsers() {
         return this.eventService.getAllActivities()
@@ -320,10 +351,23 @@ export class EventsController {
     async joinActivity(
         @Param('id') eventId: string,
         @UserDecorator() user,
+        @Body() dto: JoinActivityDto,
     ) {
-        return await this.eventService.joinActivity(user.email, eventId);
+        return await this.eventService.joinActivity(user.email, eventId, dto?.songPreference);
     }
 
+    @UseGuards(JwtAuthGuard)
+    @Patch(':id/preference')
+    @ApiOperation({ summary: 'Update the song you suggested for an event you joined.' })
+    async updatePreference(
+        @Param('id') eventId: string,
+        @UserDecorator() user,
+        @Body() dto: JoinActivityDto,
+    ) {
+        return await this.eventService.updateSongPreference(user.email, eventId, dto?.songPreference ?? '');
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Delete(':id/leave')
     @ApiOperation({ summary: 'Leave an event using the provided event ID. Pass access token as header.' })
     @ApiParam({

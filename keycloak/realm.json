@@ -1,0 +1,41 @@
+{
+  "realm": "alumni",
+  "enabled": true,
+  "displayName": "Alumni Meet",
+  "displayNameHtml": "Alumni <span class=\"kc-accent\">Meet</span>",
+  "loginTheme": "alumni",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      { "name": "alumni-admin", "description": "Full organiser access (SUPERUSER in the app)" },
+      { "name": "alumni-staff", "description": "Organiser access (STAFF in the app)" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "alumni-web",
+      "name": "Alumni Meet web app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "rootUrl": "${APP_ORIGIN}",
+      "redirectUris": ["http://localhost:5173/*", "${APP_ORIGIN}/*"],
+      "webOrigins": ["http://localhost:5173", "${APP_ORIGIN}"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "defaultClientScopes": ["basic", "web-origins", "profile", "email", "roles"]
+    }
+  ]
+}

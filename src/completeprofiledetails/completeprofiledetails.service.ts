@@ -2,10 +2,32 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ProfileCompleteDTO } from './dto';
 import { FoodPreference, Gender } from '@prisma/client';
+import { MailService } from 'src/mail/mail.service';
 
 @Injectable()
 export class CompleteprofiledetailsService {
-    constructor(private readonly prisma: PrismaService) { }
+    constructor(private readonly prisma: PrismaService, private readonly mail: MailService) { }
+
+    async getMyProfile(email: string) {
+        const user = await this.prisma.user.findUnique({ where: { email }, include: { profile: true } });
+        if (!user || !user.profile) throw new HttpException("Profile not found", HttpStatus.NOT_FOUND);
+        const { profile } = user;
+        return {
+            email: user.email,
+            name: profile.name,
+            role: user.role,
+            isCompleted: user.isCompleted,
+            registeredOn: user.createdAt,
+            rollNumber: profile.rollNumber,
+            phoneNumber: profile.phoneNumber,
+            designation: profile.designation,
+            graduationYear: profile.graduationYear,
+            address: profile.address,
+            course: profile.course,
+            gender: profile.gender,
+            foodPreference: user.foodPreference,
+        };
+    }
 
     async completeProfile(email: string, dto: ProfileCompleteDTO) {
 
@@ -51,6 +73,10 @@ export class CompleteprofiledetailsService {
                 isCompleted: true
             }
         })
+
+        if (!usr.isCompleted) {
+            await this.mail.enqueue({ type: "welcome", to: email, name: profile.name });
+        }
 
         return { message: "Profile updated successfully", isProfileComplete: user.isCompleted }
     }

@@ -1,0 +1,260 @@
+:root {
+  --ink: #1b1a1d;
+  --ink-2: #26252a;
+  --ink-3: #3a383f;
+  --paper: #f7f5f2;
+  --card: #ffffff;
+  --line: #ddd8d0;
+  --clay: #d9737e;
+  --brick: #8e1f2f;
+  --text: #1b1a1d;
+  --muted: #66625e;
+  --display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html, body { background: var(--ink); font-family: var(--sans); }
+
+.pf-v5-c-login {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  display: flex;
+  background: var(--ink);
+}
+
+.pf-v5-c-login::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 50% at 80% 0%, rgba(229, 138, 98, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(27, 26, 29, 0.74), rgba(27, 26, 29, 0.95)),
+    url("../img/campus.webp") center / cover no-repeat;
+}
+
+.pf-v5-c-login__container {
+  display: block;
+  width: min(440px, 92vw);
+  margin: auto;
+  padding: 28px 0 32px;
+}
+
+.pf-v5-c-login__header { text-align: center; margin-bottom: 28px; }
+
+#kc-header-wrapper {
+  display: block;
+  height: auto;
+  font-family: var(--display);
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--paper);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+#kc-header-wrapper::before {
+  content: "";
+  display: block;
+  width: 58px;
+  height: 70px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  background: #fff url("../img/crest.png") center / 78% no-repeat;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+#kc-header-wrapper::after {
+  content: "Special edition / 25 years of Software Engineering";
+  display: block;
+  margin-top: 12px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--clay);
+}
+
+.kc-accent { font-style: italic; color: var(--clay); }
+
+.pf-v5-c-login__main {
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  padding: 8px 6px 10px;
+}
+
+.pf-v5-c-login__main-header { display: block; grid-template-columns: 1fr; padding-bottom: 14px; border: 0; }
+
+.pf-v5-c-login__main-header .pf-v5-c-title,
+.pf-v5-c-title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 2.4rem;
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.pf-v5-c-login__main-body { padding-top: 8px; }
+
+.pf-v5-c-form__label { display: block; margin-bottom: 6px; }
+.pf-v5-c-form__label-text {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--Height: 48px;
+  --pf-v5-c-form-control--FontSize: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after { display: none !important; }
+.pf-v5-c-form-control:hover { border-color: var(--brick); }
+.pf-v5-c-form-control:focus-within { border-color: var(--brick); box-shadow: 0 0 0 4px rgba(162, 62, 39, 0.25); }
+.pf-v5-c-form-control input {
+  height: 46px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  padding-inline: 16px;
+}
+.pf-v5-c-form-control input::placeholder { color: rgba(38, 37, 42, 0.4); }
+
+.pf-v5-c-input-group { gap: 8px; }
+.pf-v5-c-button.pf-m-control {
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  height: 48px;
+  width: 48px;
+}
+.pf-v5-c-button.pf-m-control::after { display: none; }
+.pf-v5-c-button.pf-m-control:hover { color: var(--ink); border-color: var(--brick); }
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--brick);
+  --pf-v5-c-button--m-primary--Color: var(--card);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: #781927;
+  --pf-v5-c-button--m-primary--active--BackgroundColor: #651420;
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: #781927;
+  background: var(--brick);
+  color: var(--card);
+  border-radius: 999px;
+  height: 50px;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.pf-v5-c-button.pf-m-primary:hover { background: #781927; transform: scale(1.015); }
+.pf-v5-c-button.pf-m-primary:active { transform: scale(0.98); }
+.pf-v5-c-button.pf-m-primary::after { display: none; }
+
+.pf-v5-c-button.pf-m-secondary, .pf-v5-c-button.pf-m-tertiary {
+  border-radius: 999px;
+  height: 50px;
+  color: var(--ink);
+  font-weight: 600;
+  background: transparent;
+}
+.pf-v5-c-button.pf-m-secondary::after, .pf-v5-c-button.pf-m-tertiary::after { border: 1px solid var(--line); border-radius: 999px; }
+
+.pf-v5-c-form a, .pf-v5-c-login__main-footer a, .pf-v5-c-login__main-body a,
+.pf-v5-c-helper-text__item-text a { color: var(--brick); font-weight: 500; text-decoration: none; }
+.pf-v5-c-form a:hover, .pf-v5-c-login__main-footer a:hover, .pf-v5-c-login__main-body a:hover { text-decoration: underline; }
+
+.pf-v5-c-check__input { accent-color: var(--brick); }
+.pf-v5-c-check__label { color: var(--muted); font-size: 14px; }
+
+.pf-v5-c-alert { border-radius: 14px; }
+.pf-v5-c-helper-text__item.pf-m-error .pf-v5-c-helper-text__item-text,
+.kc-feedback-text { color: #b42318; }
+
+.pf-v5-c-login__main-footer { border: 0; margin-top: 2px; padding-top: 0; }
+.pf-v5-c-login__main-footer-band { background: transparent; border: 0; padding: 4px 0 0; }
+.pf-v5-c-login__main-footer-band-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pf-v5-c-login__main-footer-band-item::before,
+.pf-v5-c-login__main-footer-band-item::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+#kc-social-providers { padding: 14px 0 6px; }
+#kc-social-providers li { width: 100% !important; max-width: none !important; }
+#kc-social-providers ul { grid-template-columns: 1fr !important; display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+#kc-social-providers a.pf-v5-c-login__main-footer-links-item-link {
+  display: flex;
+  width: 100% !important;
+  max-width: none !important;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 50px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+#kc-social-providers a.pf-v5-c-login__main-footer-links-item-link:hover {
+  border-color: var(--brick);
+  box-shadow: 0 6px 18px rgba(27, 26, 29, 0.1);
+  text-decoration: none;
+}
+#kc-social-providers a.pf-v5-c-login__main-footer-links-item-link:active { transform: scale(0.985); }
+#kc-social-providers a.pf-v5-c-login__main-footer-links-item-link svg { width: 20px; height: 20px; color: var(--ink); fill: currentColor; }
+#kc-social-providers a.pf-v5-c-login__main-footer-links-item-link::after { content: "Continue with " attr(aria-label); }
+#kc-social-providers a#social-google svg { display: none; }
+#kc-social-providers a#social-google::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.pf-v5-c-login__container::after {
+  content: "PSG College of Technology - Department of Applied Mathematics and Computational Sciences";
+  display: block;
+  margin-top: 22px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(244, 237, 224, 0.62);
+}
+
+@media (max-width: 480px) {
+  .pf-v5-c-login__container { padding-top: 28px; }
+  #kc-header-wrapper { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-v5-c-button.pf-m-primary { transition: none; }
+}
+
+.pf-v5-c-button { display: inline-flex; align-items: center; justify-content: center; }
+.pf-v5-c-login__main-body p { color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+.pf-v5-c-button.pf-m-block { display: flex; width: 100%; }
+.pf-v5-c-login__main-body { display: flex; flex-direction: column; }
+#kc-info { order: -1; }
+#kc-info-wrapper { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.55; }

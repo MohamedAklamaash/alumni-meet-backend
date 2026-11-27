@@ -1,15 +1,19 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Post, Put, Req, UseGuards } from "@nestjs/common";
 import { ApiBody, ApiResponse, ApiTags, ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
 import { AuthService } from "./auth.service";
-import { AuthDtos, VerifyEmailDTO, VerifyOTPDTO, UpdateUserDto, DeleteUserDTO, ChangePasswordDTO, ForgotPasswordDTO } from "./dto";
+import { AuthDtos, ForgotPasswordDTO, ResendOtpDTO, ResetPasswordDTO, SignInDTO, SsoExchangeDTO, VerifyOTPDTO } from "./dto";
 import { JwtAuthGuard } from "./strategy";
 import { UserDecorator } from "src/decorator";
+import { Role } from "@prisma/client";
+import { Throttle } from "@nestjs/throttler";
+import { Roles, RolesGuard } from "src/guards";
 
 @ApiTags("auth")
 @Controller("auth")
 export class AuthController {
     constructor(private readonly authService: AuthService) { }
 
+    @Throttle({ default: { limit: 8, ttl: 60_000 } })
     @Post("signup")
     @ApiBody({
         schema: {
@@ -33,6 +37,7 @@ export class AuthController {
         return this.authService.signup(dto);
     }
 
+    @Throttle({ default: { limit: 8, ttl: 60_000 } })
     @Post("signin")
     @HttpCode(HttpStatus.OK)
     @ApiBody({
@@ -55,10 +60,11 @@ export class AuthController {
             }
         }
     })
-    async signin(@Body() dto) {
+    async signin(@Body() dto: SignInDTO) {
         return this.authService.login(dto);
     }
 
+    @Throttle({ default: { limit: 8, ttl: 60_000 } })
     @Put("verifyotp")
     @HttpCode(HttpStatus.OK)
     @ApiBody({
@@ -113,27 +119,32 @@ export class AuthController {
     //     return this.authService.updateUser(usr.email, dto);
     // }
 
-    @Put("forgotPassword")
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    @Post("resend-otp")
     @HttpCode(HttpStatus.OK)
-    @ApiBody({
-        schema: {
-            type: 'object',
-            properties: {
-                email: { type: 'string', example: 'example@gmail.com' },
-            }
-        }
-    })
-    @ApiResponse({
-        status: 200,
-        description: 'Forgot Password',
-        schema: {
-            example: {
-                message: 'Verification OTP will be sent',
-            }
-        }
-    }) async forgotPassword(@Body() dto: ForgotPasswordDTO) {
+    async resendOtp(@Body() dto: ResendOtpDTO) {
+        return this.authService.resendVerificationOtp(dto.email);
+    }
 
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    @Post("forgot-password")
+    @HttpCode(HttpStatus.OK)
+    async forgotPassword(@Body() dto: ForgotPasswordDTO) {
         return this.authService.forgotPassword(dto.email);
+    }
+
+    @Throttle({ default: { limit: 8, ttl: 60_000 } })
+    @Post("reset-password")
+    @HttpCode(HttpStatus.OK)
+    async resetPassword(@Body() dto: ResetPasswordDTO) {
+        return this.authService.resetPassword(dto);
+    }
+
+    @Throttle({ default: { limit: 10, ttl: 60_000 } })
+    @Post("sso/exchange")
+    @HttpCode(HttpStatus.OK)
+    async ssoExchange(@Body() dto: SsoExchangeDTO) {
+        return this.authService.exchangeSsoToken(dto.token);
     }
 
     @Delete("deleteProfile")
@@ -162,32 +173,18 @@ export class AuthController {
         return this.authService.deleteUser(usr.email); // also delete the access token in the frontend
     }
 
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.STAFF, Role.SUPERUSER)
     @Get("allusers")
     async getAllUsers() {
         return this.authService.getAllUsres()
     }
 
-    @Put("changePassword")
-    @HttpCode(HttpStatus.OK)
-    @ApiBody({
-        schema: {
-            type: 'object',
-            properties: {
-                email: { type: 'string', example: 'example@gmail.com' },
-                newpassword: { type: 'string', example: 'newPass%' },
-            }
-        }
-    })
-    @ApiResponse({
-        status: 200,
-        description: 'Change Password ',
-        schema: {
-            example: {
-                message: 'Password Updated Successfully ',
-            }
-        }
-    }) async changePassword(@Body() dto: ChangePasswordDTO) {
-        return this.authService.changePassword(dto);
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(Role.STAFF, Role.SUPERUSER)
+    @Get("needs-attention")
+    async needsAttention() {
+        return this.authService.getUsersNeedingManualVerification();
     }
 
     @Get("me")

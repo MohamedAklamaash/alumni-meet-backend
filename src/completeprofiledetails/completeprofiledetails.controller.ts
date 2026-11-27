@@ -12,6 +12,12 @@ import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nes
 export class CompleteprofiledetailsController {
   constructor(private readonly completeprofiledetailsService: CompleteprofiledetailsService) { }
 
+  @Get('me')
+  @ApiOperation({ summary: 'Get the signed-in user\'s full profile.' })
+  async getMyProfile(@UserDecorator() usr) {
+    return this.completeprofiledetailsService.getMyProfile(usr.email);
+  }
+
   @Put('')
   @ApiOperation({ summary: 'Complete a user profile. Bearer token is required in the header.' })
   @ApiBody({

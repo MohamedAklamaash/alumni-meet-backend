@@ -9,21 +9,24 @@ async function bootstrap() {
     whitelist: true,
   }));
 
+  const origins = (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
   app.enableCors({
-    origin: '*',
-    methods: '*',
-    allowedHeaders: '*',
-    credentials: true,
+    origin: origins.length ? origins : true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   const config = new DocumentBuilder()
-    .setTitle('')
-    .setDescription('Learning Nest js')
+    .setTitle('Alumni Meet API')
+    .setDescription('Alumni meet registration and admin API')
     .setVersion('1.0')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document);
-  await app.listen(process.env.PORT ?? 4000);
+  await app.listen(process.env.PORT ?? 5000);
 }
 bootstrap();

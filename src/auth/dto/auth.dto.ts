@@ -1,4 +1,4 @@
-import { IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches } from "class-validator";
+import { IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Length, Matches } from "class-validator";
 import { ApiProperty } from '@nestjs/swagger';
 import { Course, Gender, Role } from "@prisma/client";
 
@@ -23,11 +23,6 @@ export class AuthDtos {
   // @IsString()
   // @IsNotEmpty()
   // gender: Gender;
-
-  @ApiProperty({ required: false })
-  @IsString()
-  @IsOptional()
-  role: Role;
 
   // @ApiProperty()
   // @IsString()
@@ -60,7 +55,7 @@ export class AuthDtos {
   // course: Course;
 }
 
-export class VerifyOTPDTO {
+export class SignInDTO {
   @ApiProperty()
   @IsEmail()
   @IsNotEmpty()
@@ -69,6 +64,18 @@ export class VerifyOTPDTO {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
+  password: string;
+}
+
+export class VerifyOTPDTO {
+  @ApiProperty()
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+
+  @ApiProperty({ example: "123456" })
+  @IsString()
+  @Matches(/^\d{6}$/, { message: "otp must be a 6-digit code" })
   otp: string;
 }
 
@@ -105,12 +112,35 @@ export class ForgotPasswordDTO {
 }
 
 
-export class ChangePasswordDTO {
-  @IsEmail({}, { message: 'A valid email is required' })
+export class ResendOtpDTO {
+  @ApiProperty()
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+}
+
+export class ResetPasswordDTO {
+  @ApiProperty()
+  @IsEmail()
+  @IsNotEmpty()
   email: string;
 
+  @ApiProperty({ example: "123456" })
+  @IsString()
+  @Matches(/^\d{6}$/, { message: "otp must be a 6-digit code" })
+  otp: string;
 
+  @ApiProperty()
+  @IsString()
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,64}$/, {
+    message: "password needs 8+ characters with upper and lower case, a number and a symbol",
+  })
+  newPassword: string;
+}
 
-  @IsNotEmpty({ message: 'New password is required' })
-  newpassword: string;
+export class SsoExchangeDTO {
+  @ApiProperty({ description: "Access token issued by Keycloak" })
+  @IsString()
+  @IsNotEmpty()
+  token: string;
 }

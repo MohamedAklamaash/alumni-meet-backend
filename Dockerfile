@@ -1,43 +1,23 @@
 FROM node:20-alpine AS builder
-
-ENV NODE_ENV=development
-
 RUN apk add --no-cache openssl
-
 WORKDIR /app
-
-COPY package*.json ./
-COPY prisma/schema.prisma ./prisma/schema.prisma
-
-RUN npm install --legacy-peer-deps
-
+COPY package.json yarn.lock ./
+COPY prisma ./prisma
+RUN yarn install --frozen-lockfile
+RUN npx prisma generate
 COPY . .
-
-RUN chown -R node:node /app
-
-USER node
-
-RUN npx prisma generate && npm run build
-
-RUN npm prune --omit=dev
+RUN yarn build
+RUN yarn install --frozen-lockfile --production --ignore-scripts --prefer-offline && npx prisma generate
 
 FROM node:20-alpine
-
-ENV NODE_ENV=production
-
 RUN apk add --no-cache openssl
-
+ENV NODE_ENV=production
 WORKDIR /app
-
-COPY --from=builder /app/package*.json ./
-COPY --from=builder /app/node_modules/ ./node_modules/
-COPY --from=builder /app/dist/ ./dist/
-COPY --from=builder /app/prisma/ ./prisma/
-COPY --from=builder /app/.env ./
-
-RUN chown -R node:node /app
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/scripts ./scripts
 USER node
-
-EXPOSE 3000
-
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/src/main.js"]
+EXPOSE 5000
+CMD ["sh", "-c", "npx prisma migrate deploy && node prisma/seed.js && node dist/src/main.js"]

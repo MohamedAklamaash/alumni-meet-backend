@@ -2,10 +2,11 @@ import { Injectable, NotFoundException, HttpException, HttpStatus } from '@nestj
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateActivityDto, GetActivityDetailsDTO, postAGallertPicDTO, UpdateActivityDto } from './dto';
 import { Events } from '@prisma/client';
+import { MailService } from 'src/mail/mail.service';
 
 @Injectable()
 export class EventService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService, private readonly mail: MailService) { }
 
   async getAllSongs() {
     return this.prisma.activityDetails.findMany({
@@ -83,13 +84,14 @@ export class EventService {
   }
 
   async createActivity(dto: CreateActivityDto) {
-    if (!(dto.eventName in Events)) {
-      throw new HttpException('Event name not found in enum', HttpStatus.BAD_REQUEST);
-    }
+    const eventName = dto.eventName.trim();
+    const existing = await this.prisma.activity.findUnique({ where: { eventName } });
+    if (existing) throw new HttpException('An event with that name already exists', HttpStatus.CONFLICT);
     return this.prisma.activity.create({
       data: {
-        eventName: dto.eventName,
-        about: dto.about,
+        eventName,
+        about: dto.about.trim(),
+        askSongPreference: dto.askSongPreference ?? false,
       },
     });
   }
@@ -99,14 +101,12 @@ export class EventService {
     if (!activity) {
       throw new NotFoundException('Activity not found');
     }
-    if (dto.eventName !== undefined && !(dto.eventName in Events)) {
-      throw new HttpException('Event name not found in enum', HttpStatus.BAD_REQUEST);
-    }
     return this.prisma.activity.update({
       where: { id },
       data: {
-        eventName: dto.eventName,
-        about: dto.about,
+        eventName: dto.eventName?.trim(),
+        about: dto.about?.trim(),
+        askSongPreference: dto.askSongPreference,
       },
     });
   }
@@ -129,7 +129,7 @@ export class EventService {
     });
   }
 
-  async joinActivity(email: string, eventId: string) {
+  async joinActivity(email: string, eventId: string, songPreference?: string) {
     const profile = await this.prisma.profile.findUnique({ where: { email } });
     if (!profile) {
       throw new NotFoundException('User not found');
@@ -147,11 +147,29 @@ export class EventService {
       throw new HttpException('User already joined the activity', HttpStatus.BAD_REQUEST);
     }
 
-    return this.prisma.userActivity.create({
+    const registration = await this.prisma.userActivity.create({
       data: {
         userId: profile.userId,
         eventId,
+        songPreference: activity.askSongPreference ? songPreference?.trim() || null : null,
       },
+    });
+    await this.mail.enqueue({ type: 'event-registration', to: email, name: profile.name, eventName: activity.eventName, about: activity.about });
+    return registration;
+  }
+
+  async updateSongPreference(email: string, eventId: string, songPreference: string) {
+    const profile = await this.prisma.profile.findUnique({ where: { email } });
+    if (!profile) throw new NotFoundException('User not found');
+    const participation = await this.prisma.userActivity.findFirst({
+      where: { userId: profile.userId, eventId },
+      include: { event: true },
+    });
+    if (!participation) throw new NotFoundException('User is not participating in this activity');
+    if (!participation.event.askSongPreference) throw new HttpException('This event does not take song preferences', HttpStatus.BAD_REQUEST);
+    return this.prisma.userActivity.update({
+      where: { id: participation.id },
+      data: { songPreference: songPreference.trim() || null },
     });
   }
 

@@ -1,45 +1,50 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiPropertyOptional } from "@nestjs/swagger";
 import { Course, FoodPreference, Gender } from "@prisma/client";
-import { IsInt, IsNotEmpty, IsString } from "class-validator";
+import { IsEnum, IsInt, IsOptional, IsString, Matches, MaxLength, Max, Min } from "class-validator";
 
 export class ProfileCompleteDTO {
+    @ApiPropertyOptional({ enum: FoodPreference })
+    @IsOptional()
+    @IsEnum(FoodPreference)
+    foodPreference?: FoodPreference;
 
+    @ApiPropertyOptional()
+    @IsOptional()
     @IsString()
-    foodPreference: FoodPreference
+    @MaxLength(40)
+    rollno?: string;
 
-    @ApiProperty()
+    @ApiPropertyOptional({ enum: Gender })
+    @IsOptional()
+    @IsEnum(Gender)
+    gender?: Gender;
+
+    @ApiPropertyOptional({ example: "+919876543210" })
+    @IsOptional()
+    @Matches(/^\+?[1-9]\d{6,14}$/, { message: "phonenumber must be a valid phone number with country code" })
+    phonenumber?: string;
+
+    @ApiPropertyOptional()
+    @IsOptional()
     @IsString()
-    @IsNotEmpty()
-    rollno: string;
+    @MaxLength(120)
+    designation?: string;
 
-    @ApiProperty()
-    @IsString()
-    @IsNotEmpty()
-    gender: Gender;
-
-    @ApiProperty()
-    @IsString()
-    @IsNotEmpty()
-    phonenumber: string;
-
-    @ApiProperty()
-    @IsString()
-    @IsNotEmpty()
-    designation: string;
-
-    @ApiProperty()
-    @IsNotEmpty()
+    @ApiPropertyOptional()
+    @IsOptional()
     @IsInt()
-    gradyear: number;
+    @Min(1960)
+    @Max(2100)
+    gradyear?: number;
 
-    @ApiProperty()
+    @ApiPropertyOptional()
+    @IsOptional()
     @IsString()
-    @IsNotEmpty()
-    addr: string;
+    @MaxLength(120)
+    addr?: string;
 
-    @ApiProperty()
-    @IsString()
-    @IsNotEmpty()
-    course: Course;
-
+    @ApiPropertyOptional({ enum: Course })
+    @IsOptional()
+    @IsEnum(Course)
+    course?: Course;
 }

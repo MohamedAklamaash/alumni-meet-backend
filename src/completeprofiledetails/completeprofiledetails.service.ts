@@ -48,33 +48,32 @@ export class CompleteprofiledetailsService {
         }
 
 
-        await this.prisma.profile.update({
-            where: {
-                email
-            },
+        const keep = <T>(next: T | undefined | null | "", current: T | null) => (next === undefined || next === null || next === "" ? current : (next as T));
+
+        const updated = await this.prisma.profile.update({
+            where: { email },
             data: {
-                gender: dto.gender || profile.gender,
-                address: dto.addr || profile.address,
-                course: dto.course || profile.course,
-                designation: dto.designation || profile.designation,
-                graduationYear: dto.gradyear || profile.graduationYear,
-                phoneNumber: dto.phonenumber || profile.phoneNumber,
-                rollNumber: dto.rollno || profile.rollNumber,
-                userId: usr.id || profile.userId
-            }
-        })
+                gender: keep(dto.gender, profile.gender),
+                address: keep(dto.addr?.trim(), profile.address),
+                course: keep(dto.course, profile.course),
+                designation: keep(dto.designation?.trim(), profile.designation),
+                graduationYear: keep(dto.gradyear, profile.graduationYear),
+                phoneNumber: keep(dto.phonenumber, profile.phoneNumber),
+                rollNumber: dto.rollno === undefined ? profile.rollNumber : dto.rollno.trim() || null,
+            },
+        });
+
+        const foodPreference = dto.foodPreference ?? usr.foodPreference;
+        const complete = Boolean(
+            updated.course && updated.graduationYear && updated.phoneNumber && updated.designation && updated.address && updated.gender && foodPreference,
+        );
 
         const user = await this.prisma.user.update({
-            where: {
-                email
-            },
-            data: {
-                foodPreference: dto.foodPreference,
-                isCompleted: true
-            }
-        })
+            where: { email },
+            data: { foodPreference, isCompleted: complete },
+        });
 
-        if (!usr.isCompleted) {
+        if (complete && !usr.isCompleted) {
             await this.mail.enqueue({ type: "welcome", to: email, name: profile.name });
         }
 

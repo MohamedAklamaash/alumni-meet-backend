@@ -1,0 +1,17 @@
+# Copy to config.yml and fill in. The credentials JSON comes from `cloudflared tunnel create`.
+tunnel: <TUNNEL_ID>
+credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+
+# HTTP/2 over TCP works on networks that block QUIC (UDP 7844).
+protocol: http2
+
+ingress:
+  # Keep the Keycloak admin console and master realm off the public internet.
+  - hostname: <AUTH_HOSTNAME>
+    path: ^/(admin|realms/master|metrics|health)(/|$)
+    service: http_status:404
+  - hostname: <AUTH_HOSTNAME>
+    service: http://keycloak:8080
+  - hostname: <API_HOSTNAME>
+    service: http://api:5000
+  - service: http_status:404

@@ -201,7 +201,6 @@ export class AuthController {
                     sub: '1d24cb22-3af5-47e3-847e-77b8d7fc1e5c',
                     email: 'aklamaash17@gmail.com',
                     name: 'Mohamed Aklamaash',
-                    rollno: '21MDS001',
                     role: 'USER',
                     iat: 1742034845,
                     exp: 1742639645,

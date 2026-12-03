@@ -27,11 +27,6 @@ export class AuthDtos {
   // @ApiProperty()
   // @IsString()
   // @IsNotEmpty()
-  // rollno: string;
-
-  // @ApiProperty()
-  // @IsString()
-  // @IsNotEmpty()
   // phonenumber: string;
 
   // @ApiProperty()
@@ -91,7 +86,6 @@ export class UpdateUserDto {
   email: string;
   name?: string;
   gender?: Gender;
-  rollno?: string;
   phonenumber?: string;
   designation?: string;
   gradyear?: number;

@@ -33,7 +33,6 @@ const userSelect = {
         select: {
             name: true,
             gender: true,
-            rollNumber: true,
             phoneNumber: true,
             designation: true,
             graduationYear: true,
@@ -62,7 +61,7 @@ export class AdminService {
                 ? {
                       OR: [
                           { email: { contains: search, mode: 'insensitive' } },
-                          ...(['name', 'rollNumber', 'phoneNumber', 'designation', 'address'] as const).map((field) => ({
+                          ...(['name', 'phoneNumber', 'designation', 'address'] as const).map((field) => ({
                               profile: { is: { [field]: { contains: search, mode: 'insensitive' } } },
                           })),
                       ],
@@ -144,7 +143,7 @@ export class AdminService {
                       OR: [
                           { songPreference: { contains: q, mode: 'insensitive' } },
                           { user: { email: { contains: q, mode: 'insensitive' } } },
-                          ...(['name', 'rollNumber', 'phoneNumber'] as const).map((field) => ({
+                          ...(['name', 'phoneNumber'] as const).map((field) => ({
                               user: { profile: { is: { [field]: { contains: q, mode: 'insensitive' } } } },
                           })),
                       ],
@@ -157,7 +156,7 @@ export class AdminService {
         id: true,
         createdAt: true,
         songPreference: true,
-        user: { select: { email: true, profile: { select: { name: true, rollNumber: true, phoneNumber: true } } } },
+        user: { select: { email: true, profile: { select: { name: true, phoneNumber: true } } } },
     } satisfies Prisma.UserActivitySelect;
 
     async participants(eventId: string, search: string | undefined, p: Page) {
@@ -201,7 +200,7 @@ export class AdminService {
         createdAt: true,
         songPreference: true,
         event: { select: { eventName: true } },
-        user: { select: { email: true, profile: { select: { name: true, rollNumber: true, phoneNumber: true } } } },
+        user: { select: { email: true, profile: { select: { name: true, phoneNumber: true } } } },
     } satisfies Prisma.UserActivitySelect;
 
     async songs(search: string | undefined, p: Page) {

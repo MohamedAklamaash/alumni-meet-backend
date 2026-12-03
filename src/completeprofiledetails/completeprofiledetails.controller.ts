@@ -31,7 +31,6 @@ export class CompleteprofiledetailsController {
         "designation": "Student",
         "gender": "Male",
         "gradyear": 2027,
-        "rollno": "21MDS001",
         "phonenumber": "9876543210"
       }
     }

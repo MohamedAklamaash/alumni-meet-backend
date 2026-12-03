@@ -8,12 +8,6 @@ export class ProfileCompleteDTO {
     @IsEnum(FoodPreference)
     foodPreference?: FoodPreference;
 
-    @ApiPropertyOptional()
-    @IsOptional()
-    @IsString()
-    @MaxLength(40)
-    rollno?: string;
-
     @ApiPropertyOptional({ enum: Gender })
     @IsOptional()
     @IsEnum(Gender)

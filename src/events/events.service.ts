@@ -18,7 +18,6 @@ export class EventService {
               select: {
                 name: true,
                 phoneNumber: true,
-                rollNumber: true,
                 email: true,
               },
             },
@@ -59,7 +58,6 @@ export class EventService {
                   select: {
                     name: true,
                     phoneNumber: true,
-                    rollNumber: true,
                     email: true
                   },
                 },
@@ -206,7 +204,6 @@ export class EventService {
               select: {
                 name: true,
                 phoneNumber: true,
-                rollNumber: true,
                 email: true
               }
             }

@@ -18,7 +18,6 @@ export class CompleteprofiledetailsService {
             role: user.role,
             isCompleted: user.isCompleted,
             registeredOn: user.createdAt,
-            rollNumber: profile.rollNumber,
             phoneNumber: profile.phoneNumber,
             designation: profile.designation,
             graduationYear: profile.graduationYear,
@@ -59,7 +58,6 @@ export class CompleteprofiledetailsService {
                 designation: keep(dto.designation?.trim(), profile.designation),
                 graduationYear: keep(dto.gradyear, profile.graduationYear),
                 phoneNumber: keep(dto.phonenumber, profile.phoneNumber),
-                rollNumber: dto.rollno === undefined ? profile.rollNumber : dto.rollno.trim() || null,
             },
         });
 

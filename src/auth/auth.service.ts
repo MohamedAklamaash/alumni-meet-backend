@@ -11,7 +11,7 @@ import { SsoService } from "./sso.service";
 
 const ROLE_RANK: Record<Role, number> = { USER: 0, STAFF: 1, SUPERUSER: 2 };
 
-type TokenPayload = { userId: string; email: string; name: string; rollno: string; role: Role; isProfileCompleted: boolean };
+type TokenPayload = { userId: string; email: string; name: string; role: Role; isProfileCompleted: boolean };
 
 @Injectable()
 export class AuthService {
@@ -32,12 +32,11 @@ export class AuthService {
         return admins.includes(email.trim().toLowerCase());
     }
 
-    private async issueToken(user: { id: string; role: Role; isCompleted: boolean }, profile: { id: string; email: string; name: string; rollNumber: string | null }) {
+    private async issueToken(user: { id: string; role: Role; isCompleted: boolean }, profile: { id: string; email: string; name: string }) {
         return this.signToken({
             userId: profile.id,
             email: profile.email,
             name: profile.name,
-            rollno: profile.rollNumber ?? "null",
             role: user.role,
             isProfileCompleted: user.isCompleted,
         });
@@ -46,7 +45,7 @@ export class AuthService {
     private async signToken(payload: TokenPayload): Promise<{ access_token: string; isProfileCompleted: boolean }> {
         const jwtSecret = this.config.getOrThrow<string>("JWT_SECRET");
         const token = await this.jwt.signAsync(
-            { sub: payload.userId, email: payload.email, name: payload.name, rollno: payload.rollno, role: payload.role },
+            { sub: payload.userId, email: payload.email, name: payload.name, role: payload.role },
             { expiresIn: "7d", secret: jwtSecret },
         );
         return { access_token: token, isProfileCompleted: payload.isProfileCompleted };
@@ -206,7 +205,6 @@ export class AuthService {
             data: {
                 name: updateData.name ?? profile.name,
                 gender: updateData.gender ?? profile.gender,
-                rollNumber: updateData.rollno ?? profile.rollNumber,
                 phoneNumber: updateData.phonenumber ?? profile.phoneNumber,
                 designation: updateData.designation ?? profile.designation,
                 graduationYear: updateData.gradyear ?? profile.graduationYear,
@@ -229,7 +227,6 @@ export class AuthService {
                     select: {
                         name: true,
                         gender: true,
-                        rollNumber: true,
                         phoneNumber: true,
                         designation: true,
                         graduationYear: true,
